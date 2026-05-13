@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CandySaga</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--card:#1a2235;--border:#2a3a55;
+  --gold:#fbbf24;--green:#10b981;--blue:#3b82f6;
+  --pink:#ec4899;--orange:#f59e0b;--red:#ef4444;
+  --muted:#94a3b8;--text:#f1f5f9;--vip:#8b5cf6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito', sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(10,14,26,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);}
+.logo{font-family:'Fredoka One', cursive;font-size:21px;background:linear-gradient(135deg,#f59e0b,#ec4899,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hdr-right{display:flex;align-items:center;gap:6px;}
+.signin-btn{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;font-family:'Nunito', sans-serif;font-weight:600;opacity:.55;padding:4px 6px;}
+.crown{font-size:17px;opacity:.65;padding:2px 4px;}
+.lv-pill{display:flex;align-items:center;gap:3px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);border-radius:20px;padding:5px 11px;font-weight:800;font-size:13px;color:var(--blue);}
+.bal-pill{display:flex;align-items:center;gap:4px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:20px;padding:5px 11px;font-weight:800;font-size:13px;color:var(--green);}
+
+/* TIMER */
+.timer-bar{background:var(--card);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:8px;}
+.timer-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;white-space:nowrap;}
+.timer-track{flex:1;height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--orange));border-radius:4px;transition:width 1s linear;}
+.timer-fill.low{background:linear-gradient(90deg,var(--red),#f97316);}
+.timer-num{font-family:'Fredoka One', cursive;font-size:16px;color:var(--gold);min-width:40px;text-align:right;}
+.timer-num.low{color:var(--red);}
+.pips{display:flex;gap:4px;align-items:center;}
+.pip{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);}
+.pip.done{background:var(--green);border-color:var(--green);}
+.pip.active{background:var(--orange);border-color:var(--orange);animation:pipblink 1s infinite;}
+@keyframes pipblink{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* SLIDING NOTIFICATION */
+.slide-notif{position:fixed;top:106px;right:-300px;z-index:150;background:rgba(18,26,44,.97);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:12px 0 0 12px;padding:10px 14px;max-width:265px;transition:right .4s cubic-bezier(.22,1,.36,1);box-shadow:-4px 4px 20px rgba(0,0,0,.5);}
+.slide-notif.show{right:0;}
+.slide-notif.wd{border-left-color:var(--gold);}
+.sn-top{font-size:10px;color:var(--muted);margin-bottom:2px;}
+.sn-body{font-size:13px;font-weight:800;color:var(--text);line-height:1.4;}
+.sn-g{color:var(--green);}
+.sn-w{color:var(--gold);}
+
+/* WRAP */
+.wrap{display:flex;flex-direction:column;align-items:center;padding:12px 12px 80px;gap:12px;max-width:480px;margin:0 auto;}
+
+/* AD ZONES */
+.ad{width:100%;min-height:68px;background:rgba(255,255,255,.012);border-radius:10px;}
+.ad-mid{width:100%;min-height:88px;background:rgba(255,255,255,.012);border-radius:10px;}
+
+/* STATS */
+.stats{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:9px 6px;text-align:center;}
+.stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px;}
+.stat .val{font-family:'Fredoka One', cursive;font-size:20px;}
+.v-score{color:var(--pink);}
+.v-moves{color:var(--green);}
+.v-level{color:var(--blue);}
+
+/* EARN STRIP */
+.earn-strip{width:100%;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(16,185,129,.03));border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}
+.es-left .es-lbl{font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.es-left .es-val{font-family:'Fredoka One', cursive;font-size:23px;color:var(--green);}
+.live{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:liveblink 1.4s infinite;}
+@keyframes liveblink{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+/* BOARD */
+.board-wrap{width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:13px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.board-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.board-lv{font-family:'Fredoka One', cursive;font-size:14px;color:var(--muted);}
+.board-tgt{font-size:12px;color:var(--muted);}
+.board-tgt strong{color:var(--orange);}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%;}
+.lp-wrap{margin-top:10px;}
+.lp-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.lp-track{width:100%;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.lp-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));border-radius:3px;transition:width .5s;}
+
+/* CELLS */
+.cell{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.5vw,24px);cursor:pointer;border:2px solid transparent;user-select:none;animation:bob 2.4s ease-in-out infinite;}
+.cell:nth-child(2n){animation-delay:.4s;}
+.cell:nth-child(3n){animation-delay:.8s;}
+.cell:nth-child(5n){animation-delay:1.3s;}
+.cell:nth-child(7n){animation-delay:1.8s;}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-2px) scale(1.02);}}
+.cell:hover{transform:scale(1.14) translateY(-2px)!important;filter:brightness(1.3);animation-play-state:paused;}
+.cell.sel{border-color:rgba(255,255,255,.9);transform:scale(1.17) translateY(-3px)!important;box-shadow:0 0 16px rgba(255,255,255,.5);z-index:3;animation-play-state:paused;}
+.cell.pop{animation:popout .38s ease forwards!important;}
+@keyframes popout{0%{transform:scale(1);opacity:1;}35%{transform:scale(1.5);opacity:.9;}65%{transform:scale(.2) rotate(18deg);opacity:.4;}100%{transform:scale(0) rotate(-12deg);opacity:0;}}
+.cell.drop{animation:dropin .3s cubic-bezier(.22,1,.36,1) forwards!important;}
+@keyframes dropin{0%{transform:translateY(-28px) scale(.72);opacity:0;}100%{transform:translateY(0) scale(1);opacity:1;}}
+.cell.hint{animation:hintglow .7s ease infinite!important;}
+@keyframes hintglow{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.8);}50%{box-shadow:0 0 0 8px rgba(245,158,11,0);}}
+.c0{background:linear-gradient(135deg,#ef4444,#dc2626);}
+.c1{background:linear-gradient(135deg,#3b82f6,#2563eb);}
+.c2{background:linear-gradient(135deg,#10b981,#059669);}
+.c3{background:linear-gradient(135deg,#f59e0b,#d97706);}
+.c4{background:linear-gradient(135deg,#8b5cf6,#7c3aed);}
+.c5{background:linear-gradient(135deg,#ec4899,#db2777);}
+.c6{background:linear-gradient(135deg,#06b6d4,#0891b2);}
+
+/* CONTROLS */
+.controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.btn{padding:12px 6px;border:none;border-radius:12px;font-family:'Nunito', sans-serif;font-weight:800;font-size:13px;cursor:pointer;transition:transform .12s,filter .12s;text-align:center;}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1);}
+.btn:active{transform:translateY(0);}
+.btn-dark{background:var(--card);border:1px solid var(--border);color:var(--text);}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;}
+.btn-sub{display:block;font-size:10px;font-weight:600;opacity:.75;margin-top:1px;}
+
+/* TABS */
+.tab-nav{display:flex;gap:6px;width:100%;}
+.tab-btn{flex:1;padding:9px 4px;border:none;border-radius:11px;font-family:'Nunito', sans-serif;font-weight:800;font-size:12px;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);transition:all .2s;}
+.tab-btn.active{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(236,72,153,.1));border-color:rgba(245,158,11,.4);color:var(--text);}
+.tab-panel{display:none;width:100%;}
+.tab-panel.active{display:block;}
+.sbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;}
+
+/* TASKS */
+.task{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.task:last-child{margin-bottom:0;}
+.task-ico{font-size:20px;flex-shrink:0;}
+.task-mid{flex:1;min-width:0;}
+.task-name{font-size:13px;font-weight:700;}
+.task-prog{font-size:11px;color:var(--muted);margin-top:1px;}
+.pbar{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:3px;margin-top:5px;overflow:hidden;}
+.pfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--orange));transition:width .4s;}
+.task-rew{flex-shrink:0;text-align:center;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:5px 8px;}
+.rew-amt{font-family:'Fredoka One', cursive;font-size:13px;color:var(--gold);}
+.rew-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;}
+
+/* LEADERBOARD */
+.lb-box{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;width:100%;}
+.lb-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.lb-title{font-family:'Fredoka One', cursive;font-size:14px;color:var(--muted);}
+.lb-sub{font-size:10px;color:var(--muted);}
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);}
+.lb-row:last-child{border-bottom:none;}
+.lb-row.me{background:rgba(16,185,129,.04);border-left:2px solid var(--green);}
+.lb-rank{font-family:'Fredoka One', cursive;font-size:16px;width:24px;text-align:center;flex-shrink:0;}
+.lb-name{flex:1;font-size:13px;font-weight:700;}
+.lb-me-tag{font-size:10px;color:var(--green);margin-left:4px;}
+.lb-earn{font-family:'Fredoka One', cursive;font-size:14px;color:var(--green);}
+.lb-not-top{padding:12px 14px;text-align:center;font-size:12px;color:var(--muted);font-style:italic;}
+
+/* MILESTONES */
+.ms-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ms-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:13px 10px;text-align:center;}
+.ms-card.hit{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05);}
+.ms-card.locked{opacity:.5;}
+.ms-ico{font-size:26px;margin-bottom:5px;}
+.ms-lv{font-family:'Fredoka One', cursive;font-size:12px;color:var(--muted);margin-bottom:3px;}
+.ms-amt{font-family:'Fredoka One', cursive;font-size:20px;color:var(--gold);}
+.ms-card.hit .ms-amt{color:var(--green);}
+.ms-st{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* EARN INFO */
+.earn-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:11px;padding:10px 13px;margin-bottom:7px;}
+.earn-row:last-child{margin-bottom:0;}
+.earn-row-lbl{font-size:13px;font-weight:700;}
+.earn-row-val{font-family:'Fredoka One', cursive;font-size:13px;color:var(--gold);}
+
+/* FLOATING WITHDRAW */
+.wd-float{position:fixed;bottom:22px;right:14px;z-index:40;background:rgba(18,26,44,.9);border:1px solid rgba(245,158,11,.2);border-radius:30px;padding:8px 14px;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:'Nunito', sans-serif;font-weight:800;font-size:12px;color:rgba(251,191,36,.6);transition:all .25s;outline:none;}
+.wd-float:hover{border-color:rgba(245,158,11,.45);color:var(--gold);}
+
+/* COMBO TOAST */
+.combo-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-family:'Fredoka One', cursive;font-size:40px;color:#fff;text-shadow:0 0 30px rgba(245,158,11,.9);z-index:500;pointer-events:none;opacity:0;white-space:nowrap;}
+.combo-toast.show{animation:comboshow .9s ease forwards;}
+@keyframes comboshow{0%{transform:translate(-50%,-50%) scale(0);opacity:0;}25%{transform:translate(-50%,-50%) scale(1.3);opacity:1;}60%{transform:translate(-50%,-60%) scale(1.1);opacity:1;}100%{transform:translate(-50%,-80%) scale(.9);opacity:0;}}
+
+/* EARN NOTIF */
+.earn-pop{position:fixed;top:65px;left:50%;transform:translateX(-50%) translateY(-16px);background:linear-gradient(135deg,#064e3b,#065f46);border:1px solid var(--green);border-radius:30px;padding:8px 18px;font-family:'Fredoka One', cursive;font-size:16px;color:#fff;z-index:200;opacity:0;pointer-events:none;white-space:nowrap;transition:all .25s ease;}
+.earn-pop.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ACHIEVEMENT POP */
+.ach-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,#1e2a40,#111827);border:2px solid var(--gold);border-radius:20px;padding:24px 22px;text-align:center;z-index:400;opacity:0;pointer-events:none;max-width:280px;width:88%;}
+.ach-pop.show{animation:achshow .6s cubic-bezier(.22,1,.36,1) forwards;pointer-events:all;}
+@keyframes achshow{0%{transform:translate(-50%,-50%) scale(0);opacity:0;}65%{transform:translate(-50%,-50%) scale(1.05);opacity:1;}100%{transform:translate(-50%,-50%) scale(1);opacity:1;}}
+.ach-ico{font-size:52px;margin-bottom:8px;}
+.ach-badge{display:inline-block;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.3);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+.ach-title{font-family:'Fredoka One', cursive;font-size:22px;color:var(--text);margin-bottom:4px;}
+.ach-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.ach-close{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 20px;color:var(--muted);font-family:'Nunito', sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+
+/* LEVEL COMPLETE OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:300;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.ov-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px 22px;text-align:center;max-width:310px;width:90%;transform:scale(.88);transition:transform .3s;}
+.overlay.show .ov-card{transform:scale(1);}
+.ov-ico{font-size:52px;margin-bottom:8px;}
+.ov-title{font-family:'Fredoka One', cursive;font-size:25px;background:linear-gradient(135deg,#f59e0b,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.ov-earn{font-family:'Fredoka One', cursive;font-size:32px;color:var(--green);margin:8px 0 4px;}
+.ov-sub{font-size:13px;color:var(--muted);margin-bottom:14px;}
+.ov-btn{width:100%;padding:13px;border:none;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-family:'Nunito', sans-serif;font-weight:800;font-size:15px;cursor:pointer;}
+
+/* SESSION END */
+.se-screen{position:fixed;inset:0;background:rgba(5,8,18,.97);display:flex;align-items:center;justify-content:center;z-index:400;opacity:0;pointer-events:none;transition:opacity .4s;}
+.se-screen.show{opacity:1;pointer-events:all;}
+.se-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px 22px;text-align:center;max-width:330px;width:92%;}
+.se-ico{font-size:44px;margin-bottom:10px;}
+.se-title{font-family:'Fredoka One', cursive;font-size:22px;color:var(--text);margin-bottom:5px;}
+.se-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+.se-pips{display:flex;justify-content:center;gap:8px;margin-bottom:12px;}
+.se-pip{width:32px;height:7px;border-radius:4px;background:rgba(255,255,255,.1);}
+.se-pip.done{background:var(--green);}
+.se-pip.act{background:var(--orange);}
+.se-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px;}
+.se-stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 8px;text-align:center;}
+.se-stat .ssl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.se-stat .ssv{font-family:'Fredoka One', cursive;font-size:18px;color:var(--gold);}
+.se-stat .ssv.g{color:var(--green);}
+.se-note{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.se-btn{width:100%;padding:12px;border:none;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-family:'Nunito', sans-serif;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px;}
+.se-vip{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:12px;padding:10px 14px;font-size:12px;color:#c4b5fd;line-height:1.6;}
+
+/* WITHDRAW POPUP */
+.wd-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:350;opacity:0;pointer-events:none;transition:opacity .3s;}
+.wd-overlay.show{opacity:1;pointer-events:all;}
+.wd-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px 20px;max-width:320px;width:90%;transform:scale(.9);transition:transform .3s;}
+.wd-overlay.show .wd-card{transform:scale(1);}
+.wd-title{font-family:'Fredoka One', cursive;font-size:19px;color:var(--text);margin-bottom:4px;text-align:center;}
+.wd-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:14px;}
+.wd-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);}
+.wd-item.met{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.06);}
+.wd-item.unmet{border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.04);}
+.wi-ico{font-size:16px;flex-shrink:0;}
+.wi-txt{flex:1;font-size:12px;font-weight:700;}
+.wi-chk{font-size:16px;flex-shrink:0;}
+.wd-vip{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:10px;padding:10px 13px;margin-top:8px;font-size:12px;color:#c4b5fd;line-height:1.6;}
+.wd-go{width:100%;padding:12px;border:none;border-radius:12px;font-family:'Nunito', sans-serif;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px;}
+.wd-go.ready{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;}
+.wd-go.notready{background:rgba(255,255,255,.06);color:var(--muted);cursor:not-allowed;}
+.wd-close{width:100%;padding:9px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-family:'Nunito', sans-serif;font-weight:700;font-size:12px;cursor:pointer;margin-top:5px;}
+</style>
+</head>
+<body>
+
+<!-- FLOATING ELEMENTS -->
+<div class="combo-toast" id="comboToast"></div>
+<div class="earn-pop" id="earnPop"></div>
+<div class="slide-notif" id="slideNotif">
+  <div class="sn-top" id="snTop"></div>
+  <div class="sn-body" id="snBody"></div>
+</div>
+
+<!-- ACHIEVEMENT -->
+<div class="ach-pop" id="achPop">
+  <div class="ach-ico" id="achIco">🏆</div>
+  <div class="ach-badge" id="achBadge">Achievement</div>
+  <div class="ach-title" id="achTitle">Title</div>
+  <div class="ach-sub" id="achSub">Sub</div>
+  <button class="ach-close" onclick="closeAch()">Nice! 🍬</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">🍬 CandySaga</div>
+  <div class="hdr-right">
+    <button class="signin-btn" id="signinBtn" onclick="handleSignin()">Sign in</button>
+    <span class="crown">👑</span>
+    <div class="lv-pill">Lv.<span id="hLv">1</span></div>
+    <div class="bal-pill">💰<span id="hBal">₦0</span></div>
+  </div>
+</header>
+
+<!-- TIMER -->
+<div class="timer-bar">
+  <span class="timer-lbl">⏱</span>
+  <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+  <span class="timer-num" id="timerNum">5:00</span>
+  <div class="pips">
+    <div class="pip" id="pip1"></div>
+    <div class="pip" id="pip2"></div>
+    <div class="pip" id="pip3"></div>
+  </div>
+</div>
+
+<!-- AD TOP -->
+<div style="max-width:480px;margin:10px auto 0;padding:0 12px;"><div class="ad"></div></div>
+
+<!-- MAIN -->
+<div class="wrap">
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="lbl">Score</div><div class="val v-score" id="vScore">0</div></div>
+    <div class="stat"><div class="lbl">Moves</div><div class="val v-moves" id="vMoves">30</div></div>
+    <div class="stat"><div class="lbl">Level</div><div class="val v-level" id="vLevel">1</div></div>
+  </div>
+
+  <!-- EARN STRIP -->
+  <div class="earn-strip">
+    <div class="es-left"><div class="es-lbl">Session Earnings</div><div class="es-val" id="sessEarn">₦0</div></div>
+    <div class="live"><div class="live-dot"></div>Live</div>
+  </div>
+
+  <!-- BOARD -->
+  <div class="board-wrap">
+    <div class="board-top">
+      <div class="board-lv">🎮 Level <span id="bLv">1</span></div>
+      <div class="board-tgt">Target: <strong id="bTgt">500</strong> pts</div>
+    </div>
+    <div id="grid"></div>
+    <div class="lp-wrap">
+      <div class="lp-row"><span>Progress</span><span id="lpPct">0%</span></div>
+      <div class="lp-track"><div class="lp-fill" id="lpFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="btn btn-dark" onclick="doShuffle()">🔀 Shuffle<span class="btn-sub" id="shuffleSub">1 free/session</span></button>
+    <button class="btn btn-gold" onclick="doHint()">💡 Hint<span class="btn-sub">₦200 each</span></button>
+  </div>
+
+  <!-- AD MID -->
+  <div class="ad-mid"></div>
+
+  <!-- TABS -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('tasks',this)">🎯 Tasks</button>
+    <button class="tab-btn" onclick="switchTab('board',this)">🏆 Board</button>
+    <button class="tab-btn" onclick="switchTab('goals',this)">⭐ Goals</button>
+    <button class="tab-btn" onclick="switchTab('earn',this)">💰 Earn</button>
+  </div>
+
+  <!-- TASKS TAB -->
+  <div class="tab-panel active" id="tab-tasks">
+    <div class="sbox">
+      <div class="task" id="tk0">
+        <div class="task-ico">🔴</div>
+        <div class="task-mid"><div class="task-name">Match 50 Red Candies</div><div class="task-prog" id="tp0">0 / 50</div><div class="pbar"><div class="pfill" id="pb0" style="width:0%"></div></div></div>
+        <div class="task-rew" id="tr0"><div class="rew-amt">₦8,500</div><div class="rew-lbl">reward</div></div>
+      </div>
+      <div class="task" id="tk1">
+        <div class="task-ico">🟢</div>
+        <div class="task-mid"><div class="task-name">Match 80 Green Candies</div><div class="task-prog" id="tp1">0 / 80</div><div class="pbar"><div class="pfill" id="pb1" style="width:0%"></div></div></div>
+        <div class="task-rew" id="tr1"><div class="rew-amt">₦12,000</div><div class="rew-lbl">reward</div></div>
+      </div>
+      <div class="task" id="tk2">
+        <div class="task-ico">🔥</div>
+        <div class="task-mid"><div class="task-name">Chain 10 Combos in One Session</div><div class="task-prog" id="tp2">0 / 10</div><div class="pbar"><div class="pfill" id="pb2" style="width:0%"></div></div></div>
+        <div class="task-rew" id="tr2"><div class="rew-amt">₦9,000</div><div class="rew-lbl">reward</div></div>
+      </div>
+      <div class="task" id="tk3">
+        <div class="task-ico">🧠</div>
+        <div class="task-mid"><div class="task-name">Clear Level 5 Without Shuffling</div><div class="task-prog" id="tp3">In progress...</div><div class="pbar"><div class="pfill" id="pb3" style="width:0%"></div></div></div>
+        <div class="task-rew" id="tr3"><div class="rew-amt">₦6,500</div><div class="rew-lbl">reward</div></div>
+      </div>
+      <div class="task" style="opacity:.4;">
+        <div class="task-ico">🔒</div>
+        <div class="task-mid"><div class="task-name">Reach Level 20 in One Day</div><div class="task-prog">Unlocks after Level 10</div></div>
+        <div class="task-rew"><div class="rew-amt">₦10,000</div><div class="rew-lbl">reward</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOARD TAB -->
+  <div class="tab-panel" id="tab-board">
+    <div class="lb-box">
+      <div class="lb-head"><div class="lb-title">🏆 Today's Top 10</div><div class="lb-sub">Resets midnight</div></div>
+      <div id="lbRows"></div>
+      <div class="lb-not-top" id="lbNotTop" style="display:none;">You're not in the top 10 yet — keep playing to climb</div>
+    </div>
+  </div>
+
+  <!-- GOALS TAB -->
+  <div class="tab-panel" id="tab-goals">
+    <div class="sbox">
+      <div class="ms-grid">
+        <div class="ms-card" id="ms10"><div class="ms-ico">🏅</div><div class="ms-lv">Level 10</div><div class="ms-amt">₦1,500</div><div class="ms-st" id="ms10s">Keep playing</div></div>
+        <div class="ms-card" id="ms25"><div class="ms-ico">🥈</div><div class="ms-lv">Level 25</div><div class="ms-amt">₦2,500</div><div class="ms-st" id="ms25s">Keep playing</div></div>
+        <div class="ms-card" id="ms50"><div class="ms-ico">🥇</div><div class="ms-lv">Level 50</div><div class="ms-amt">₦4,000</div><div class="ms-st" id="ms50s">Keep playing</div></div>
+        <div class="ms-card locked"><div class="ms-ico">🔒</div><div class="ms-lv">Level 100</div><div class="ms-amt">₦8,000</div><div class="ms-st">Locked</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EARN TAB -->
+  <div class="tab-panel" id="tab-earn">
+    <div class="sbox">
+      <div style="text-align:center;padding:6px 0 14px;">
+        <div style="font-family:'Fredoka One', cursive;font-size:17px;color:var(--gold);margin-bottom:5px;">How You Earn</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;">Every match earns real naira. Bigger combos = bigger payouts.</div>
+      </div>
+      <div class="earn-row"><span class="earn-row-lbl">Match 3</span><span class="earn-row-val">₦30 – ₦80</span></div>
+      <div class="earn-row"><span class="earn-row-lbl">Match 4 🍬</span><span class="earn-row-val">₦80 – ₦180</span></div>
+      <div class="earn-row"><span class="earn-row-lbl">Match 5+ ⭐</span><span class="earn-row-val" style="color:var(--green);">₦180 – ₦400</span></div>
+      <div class="earn-row"><span class="earn-row-lbl">Chain Combo 🔥</span><span class="earn-row-val" style="color:var(--pink);">+30% per chain</span></div>
+      <div class="earn-row"><span class="earn-row-lbl">Level Complete</span><span class="earn-row-val" style="color:var(--blue);">₦200 × level</span></div>
+    </div>
+  </div>
+
+  <div class="ad"></div>
+</div>
+
+<!-- WITHDRAW FLOAT -->
+<button class="wd-float" onclick="openWd()">💸 Withdraw</button>
+
+<!-- LEVEL COMPLETE -->
+<div class="overlay" id="lvlOv">
+  <div class="ov-card">
+    <div class="ov-ico">🎉</div>
+    <div class="ov-title">Level <span id="ovLv">1</span> Clear!</div>
+    <div class="ov-sub">You crushed it 🍬</div>
+    <div class="ov-earn" id="ovEarn">+₦200</div>
+    <div class="ov-sub">Added to your balance</div>
+    <button class="ov-btn" onclick="nextLevel()">Level <span id="ovNext">2</span> →</button>
+  </div>
+</div>
+
+<!-- SESSION END -->
+<div class="se-screen" id="seScreen">
+  <div class="se-card">
+    <div class="se-ico">🏁</div>
+    <div class="se-title">Session Done!</div>
+    <div class="se-sub">Great run. Your earnings are saved.</div>
+    <div class="se-pips">
+      <div class="se-pip" id="sp1"></div>
+      <div class="se-pip" id="sp2"></div>
+      <div class="se-pip" id="sp3"></div>
+    </div>
+    <div class="se-stats">
+      <div class="se-stat"><div class="ssl">Earned</div><div class="ssv g" id="seEarned">₦0</div></div>
+      <div class="se-stat"><div class="ssl">Next Level</div><div class="ssv" id="seNextLv">2</div></div>
+      <div class="se-stat"><div class="ssl">Balance</div><div class="ssv g" id="seBal">₦0</div></div>
+      <div class="se-stat"><div class="ssl">Sessions</div><div class="ssv" id="seSessions">1/3</div></div>
+    </div>
+    <div class="se-note" id="seNote">Complete 3 sessions to unlock withdrawal at 5:00 PM.</div>
+    <button class="se-btn" onclick="newSession()">▶ Continue — Level <span id="seContinue">2</span></button>
+    <div class="se-vip">👑 VIP members play without session limits and withdraw anytime — no windows, no requirements.</div>
+  </div>
+</div>
+
+<!-- WITHDRAW POPUP -->
+<div class="wd-overlay" id="wdOverlay">
+  <div class="wd-card">
+    <div class="wd-title">Withdrawal Requirements</div>
+    <div class="wd-sub">All must be met to withdraw today</div>
+    <div class="wd-item" id="wdR0"><div class="wi-ico">🎮</div><div class="wi-txt" id="wdT0">Complete 3 sessions today</div><div class="wi-chk" id="wdC0">❌</div></div>
+    <div class="wd-item" id="wdR1"><div class="wi-ico">💰</div><div class="wi-txt" id="wdT1">Minimum balance ₦22,000</div><div class="wi-chk" id="wdC1">❌</div></div>
+    <div class="wd-item" id="wdR2"><div class="wi-ico">⏰</div><div class="wi-txt">Withdrawal window: 5:00 – 6:00 PM</div><div class="wi-chk" id="wdC2">❌</div></div>
+    <div class="wd-vip">👑 VIP members skip all of this and withdraw anytime.</div>
+    <button class="wd-go" id="wdGoBtn" onclick="goToWithdraw()">Go to Withdrawal Page</button>
+    <button class="wd-close" onclick="closeWd()">Maybe later</button>
+  </div>
+</div>
+
+<script>
+// ─── AUDIO ───────────────────────────────────────────────────
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+function ra(){if(AC.state==='suspended')AC.resume();}
+function t(freq,type,dur,vol,delay){
+  const when=AC.currentTime+(delay||0);
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.connect(g);g.connect(AC.destination);
+  o.type=type;o.frequency.setValueAtTime(freq,when);
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(vol||0.11,when+0.01);
+  g.gain.exponentialRampToValueAtTime(0.001,when+dur);
+  o.start(when);o.stop(when+dur);
+}
+function sTap(){t(550,'sine',.06,.08);}
+function sSwap(){t(400,'sine',.07,.07);t(520,'sine',.07,.07,.05);}
+function sM3(){t(523,'triangle',.11,.12);t(659,'triangle',.11,.11,.1);t(784,'triangle',.14,.1,.2);}
+function sM4(){t(523,'triangle',.1,.13);t(659,'triangle',.1,.12,.08);t(784,'triangle',.1,.11,.16);t(1046,'triangle',.17,.09,.24);}
+function sM5(){[523,659,784,1046,1318].forEach((f,i)=>t(f,'triangle',.15,.11,i*.07));}
+function sCombo(n){const fr=[523,659,784,880,1046,1175,1318];for(let i=0;i<Math.min(n+2,fr.length);i++)t(fr[i],'square',.1,.08,i*.055);}
+function sLvl(){[523,659,784,1046,1318,1568].forEach((f,i)=>t(f,'triangle',.2,.1,i*.08));setTimeout(()=>t(1568,'sine',.4,.09),600);}
+function sErr(){t(200,'sawtooth',.14,.09);t(150,'sawtooth',.14,.08,.08);}
+function sCoin(){t(1100,'sine',.08,.08);t(1320,'sine',.09,.07,.07);}
+function sTask(){[784,988,1175,1568].forEach((f,i)=>t(f,'triangle',.17,.11,i*.09));}
+
+// ARCADE MUSIC
+let musicOn=false;
+const MEL=[
+  523,0,523,659,523,784,740,0,
+  523,0,523,659,523,880,784,0,
+  523,0,1046,880,784,659,0,0,
+  698,0,698,784,659,523,0,0
+];
+const DUR=190;
+function playMelody(){
+  if(!musicOn)return;
+  MEL.forEach((f,i)=>{if(f>0)t(f,'square',DUR/1000*.75,.032,i*DUR/1000);});
+  setTimeout(playMelody,MEL.length*DUR+600);
+}
+document.addEventListener('click',()=>{if(!musicOn){musicOn=true;ra();setTimeout(playMelody,400);}},{once:true});
+
+// ─── CONFIG ──────────────────────────────────────────────────
+const COLS=8,ROWS=8,TYPES=7;
+const EM=['🍬','🍭','💎','🍡','🍫','🧁','🍊'];
+const EARN={3:[30,80],4:[80,180],5:[180,400]};
+const TASK_REW=[8500,12000,9000,6500];
+const MILESTONES={10:1500,25:2500,50:4000};
+const LV_TARGETS=[500,800,1200,1800,2500,3500,5000,7000,9500,12500];
+const DAILY_CAP=22000;
+
+// ─── NAMES ───────────────────────────────────────────────────
+const LB_NAMES=[
+  'David Obi','Sarah Bello','Michael Eze','Jessica Lawal',
+  'Kevin Musa','Amanda Adeyemi','Brian Okafor','Sandra Ibrahim',
+  'Chris Nwosu','Laura Suleiman','Emeka Adeleke','Ngozi Garba',
+  'Samuel Okon','Rachel Yusuf','Daniel Amaechi'
+];
+const NOTIF_NAMES=[
+  'David Obi','Sarah Bello','Michael Eze','Jessica Lawal',
+  'Kevin Musa','Amanda Adeyemi','Brian Okafor','Sandra Ibrahim',
+  'Chris Nwosu','Laura Suleiman','Emeka Adeleke','Ngozi Garba',
+  'Samuel Okon','Rachel Yusuf','Daniel Amaechi','Philip Etim',
+  'Grace Nwachukwu','James Adeleke','Fatima Osei','Collins Bello'
+];
+
+// ─── LEADERBOARD ─────────────────────────────────────────────
+let lbData=[];
+function initLB(){
+  lbData=LB_NAMES.slice(0,10).map(n=>({n,e:Math.floor(Math.random()*180000)+40000,you:false}));
+  lbData.sort((a,b)=>b.e-a.e);
+  renderLB();
+}
+function renderLB(){
+  const el=document.getElementById('lbRows');
+  el.innerHTML='';
+  const medals=['🥇','🥈','🥉'];
+  const top10=lbData.filter(r=>!r.you);
+  top10.forEach((r,i)=>{
+    const d=document.createElement('div');
+    d.className='lb-row';
+    d.innerHTML=`<div class="lb-rank">${i<3?medals[i]:i+1}</div><div class="lb-name">${r.n}</div><div class="lb-earn">${fmt(r.e)}</div>`;
+    el.appendChild(d);
+  });
+  const me=lbData.find(r=>r.you);
+  const myRank=lbData.findIndex(r=>r.you);
+  const notTop=document.getElementById('lbNotTop');
+  if(me&&myRank<10){
+    const d=document.createElement('div');
+    d.className='lb-row me';
+    d.innerHTML=`<div class="lb-rank">${myRank<3?medals[myRank]:myRank+1}</div><div class="lb-name">You<span class="lb-me-tag">(you)</span></div><div class="lb-earn">${fmt(me.e)}</div>`;
+    el.appendChild(d);
+    notTop.style.display='none';
+  } else {
+    notTop.style.display='block';
+  }
+}
+function updLB(){
+  let me=lbData.find(r=>r.you);
+  if(!me){me={n:'You',e:totalEarns,you:true};lbData.push(me);}
+  else{me.e=totalEarns;}
+  lbData.sort((a,b)=>b.e-a.e);
+  renderLB();
+}
+
+// ─── NOTIFICATIONS ───────────────────────────────────────────
+let bigCount=0;
+function randNotifAmt(){
+  const r=Math.random();
+  if(bigCount>=5&&Math.random()<.12){bigCount=0;return Math.floor(Math.random()*150000)+50000;}
+  if(r<.55)return Math.floor(Math.random()*7000)+1000;
+  if(r<.82)return Math.floor(Math.random()*15000)+7000;
+  bigCount++;return Math.floor(Math.random()*25000)+15000;
+}
+function showSlide(){
+  const u=NOTIF_NAMES[Math.floor(Math.random()*NOTIF_NAMES.length)];
+  const amt=randNotifAmt();
+  const h=new Date().getHours();
+  const isWd=h>=17&&h<18;
+  const el=document.getElementById('slideNotif');
+  const top=document.getElementById('snTop');
+  const body=document.getElementById('snBody');
+  if(isWd&&Math.random()<.55){
+    el.className='slide-notif wd';
+    top.textContent='💸 Withdrawal confirmed';
+    body.innerHTML=`<span class="sn-w">${u}</span> just withdrew <span class="sn-w">${fmt(amt)}</span>`;
+  } else {
+    el.className='slide-notif';
+    const phrases=['just earned','received a bonus of','just made'];
+    top.textContent='🎮 Live activity';
+    body.innerHTML=`<span class="sn-g">${u}</span> ${phrases[Math.floor(Math.random()*phrases.length)]} <span class="sn-g">${fmt(amt)}</span>`;
+  }
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4000);
+  setTimeout(showSlide,(Math.random()*35+25)*1000);
+}
+setTimeout(showSlide,9000);
+
+// ─── ACHIEVEMENTS ────────────────────────────────────────────
+const ACHS={
+  fc:{ico:'🔥',badge:'Hot Start',title:'First Combo!',sub:'Your first chain reaction'},
+  m5:{ico:'⭐',badge:'Star Player',title:'Five in a Row!',sub:'Matched 5 candies at once'},
+  c5:{ico:'💥',badge:'Combo King',title:'5-Chain Combo!',sub:'Unstoppable chain reaction'},
+  l5:{ico:'🚀',badge:'Rising Fast',title:'Level 5!',sub:"You're getting serious"},
+  l10:{ico:'👑',badge:'Double Digits',title:'Level 10!',sub:'Top tier player'},
+  task:{ico:'🎯',badge:'Task Master',title:'Task Complete!',sub:'You finished a daily challenge'},
+};
+const doneAchs=new Set();
+function trigAch(id){
+  if(doneAchs.has(id))return;
+  doneAchs.add(id);
+  const a=ACHS[id];if(!a)return;
+  document.getElementById('achIco').textContent=a.ico;
+  document.getElementById('achBadge').textContent=a.badge;
+  document.getElementById('achTitle').textContent=a.title;
+  document.getElementById('achSub').textContent=a.sub;
+  const el=document.getElementById('achPop');
+  el.className='ach-pop';void el.offsetWidth;el.className='ach-pop show';
+  sTask();
+}
+function closeAch(){document.getElementById('achPop').className='ach-pop';}
+
+// ─── STATE ───────────────────────────────────────────────────
+let board=[],sel=null,busy=false;
+let score=0,moves=30,level=1;
+let totalEarns=0,sessEarns=0,dailyEarns=0;
+let secsLeft=300,sessActive=true,timerID=null;
+let combo=0,sessCombo=0,shufflesLeft=1,shuffledThisLv=false,sessCount=0;
+let capHit=false;
+let msHit=new Set();
+let tasks=[
+  {c:0,t:50,done:false},
+  {c:0,t:80,done:false},
+  {c:0,t:10,done:false},
+  {done:false}
+];
+
+// ─── EARNINGS ────────────────────────────────────────────────
+// addEarns: capped (match/combo only)
+function addEarns(a){
+  if(capHit)return 0;
+  const rem=DAILY_CAP-dailyEarns;
+  const act=Math.min(a,Math.max(0,rem));
+  if(act<=0){capHit=true;return 0;}
+  totalEarns+=act;sessEarns+=act;dailyEarns+=act;
+  if(dailyEarns>=DAILY_CAP)capHit=true;
+  updBal();
+  return act;
+}
+// addFree: uncapped (tasks, milestones, level bonuses)
+function addFree(a){
+  totalEarns+=a;sessEarns+=a;
+  updBal();
+  return a;
+}
+function updBal(){
+  document.getElementById('hBal').textContent=fmt(totalEarns);
+  document.getElementById('sessEarn').textContent=fmt(sessEarns);
+}
+function fmt(n){return'₦'+n.toLocaleString('en-NG');}
+
+// ─── TIMER ───────────────────────────────────────────────────
+function startTimer(){
+  secsLeft=300;updTimer();
+  clearInterval(timerID);
+  timerID=setInterval(()=>{
+    if(!sessActive)return;
+    secsLeft--;updTimer();
+    if(secsLeft<=0){clearInterval(timerID);endSession();}
+  },1000);
+}
+function updTimer(){
+  const m=Math.floor(secsLeft/60),s=secsLeft%60;
+  const pct=(secsLeft/300)*100,low=secsLeft<=60;
+  document.getElementById('timerNum').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  document.getElementById('timerNum').className='timer-num'+(low?' low':'');
+  document.getElementById('timerFill').style.width=pct+'%';
+  document.getElementById('timerFill').className='timer-fill'+(low?' low':'');
+}
+function updPips(){
+  for(let i=1;i<=3;i++){
+    const p=document.getElementById('pip'+i);
+    p.className='pip'+(i<sessCount+1?' done':i===sessCount+1?' active':'');
+  }
+}
+function endSession(){
+  sessActive=false;
+  sessCount=Math.min(sessCount+1,3);
+  document.getElementById('seEarned').textContent=fmt(sessEarns);
+  document.getElementById('seNextLv').textContent=level+1;
+  document.getElementById('seBal').textContent=fmt(totalEarns);
+  document.getElementById('seSessions').textContent=sessCount+'/3';
+  document.getElementById('seContinue').textContent=level+1;
+  for(let i=1;i<=3;i++){
+    document.getElementById('sp'+i).className='se-pip'+(i<=sessCount?' done':i===sessCount+1?' act':'');
+  }
+  document.getElementById('seNote').textContent=sessCount>=3
+    ?'🎉 3 sessions done! Withdrawal opens at 5:00 PM.'
+    :'Complete 3 sessions to unlock withdrawal at 5:00 PM.';
+  document.getElementById('seScreen').classList.add('show');
+}
+function newSession(){
+  document.getElementById('seScreen').classList.remove('show');
+  level++;sessEarns=0;sessActive=true;
+  score=0;moves=30;sel=null;busy=false;
+  combo=0;sessCombo=0;shufflesLeft=1;shuffledThisLv=false;
+  tasks=[{c:0,t:50,done:false},{c:0,t:80,done:false},{c:0,t:10,done:false},{done:false}];
+  document.getElementById('sessEarn').textContent='₦0';
+  updUI();updTasks();updPips();updShuffleSub();
+  startTimer();initBoard();sLvl();
+}
+
+// ─── BOARD ───────────────────────────────────────────────────
+function initBoard(){
+  board=[];
+  for(let r=0;r<ROWS;r++){board[r]=[];for(let c=0;c<COLS;c++)board[r][c]=rnd();}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)while(hasMatch(r,c))board[r][c]=rnd();
+  renderGrid();
+}
+function rnd(){return Math.floor(Math.random()*TYPES);}
+function renderGrid(newSet){
+  const el=document.getElementById('grid');el.innerHTML='';
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const isNew=newSet&&newSet.has(r+','+c);
+    const d=document.createElement('div');
+    d.className='cell c'+board[r][c]+(isNew?' drop':'');
+    d.textContent=EM[board[r][c]];
+    if(sel&&sel[0]===r&&sel[1]===c)d.classList.add('sel');
+    d.addEventListener('click',()=>onCell(r,c));
+    el.appendChild(d);
+  }
+}
+function hasMatch(r,c){
+  const v=board[r][c];
+  if(c>=2&&board[r][c-1]===v&&board[r][c-2]===v)return true;
+  if(r>=2&&board[r-1][c]===v&&board[r-2][c]===v)return true;
+  return false;
+}
+
+// ─── INTERACTION ─────────────────────────────────────────────
+function onCell(r,c){
+  if(busy||!sessActive)return;
+  ra();sTap();
+  if(!sel){sel=[r,c];renderGrid();return;}
+  if(sel[0]===r&&sel[1]===c){sel=null;renderGrid();return;}
+  const [sr,sc]=sel;
+  if(Math.abs(sr-r)+Math.abs(sc-c)===1){
+    doSwap(sr,sc,r,c);
+    const m=findMatches();
+    if(m.length){moves--;combo=0;sSwap();processMatches(m);}
+    else{doSwap(sr,sc,r,c);sErr();}
+    sel=null;renderGrid();
+  } else {sel=[r,c];renderGrid();}
+}
+function doSwap(r1,c1,r2,c2){[board[r1][c1],board[r2][c2]]=[board[r2][c2],board[r1][c1]];}
+
+// ─── MATCH FINDING ───────────────────────────────────────────
+function findMatches(){
+  const found=new Set();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS-2;c++){
+    const v=board[r][c];
+    if(v===board[r][c+1]&&v===board[r][c+2]){
+      let e=c+2;while(e+1<COLS&&board[r][e+1]===v)e++;
+      for(let i=c;i<=e;i++)found.add(r+','+i);
+    }
+  }
+  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-2;r++){
+    const v=board[r][c];
+    if(v===board[r+1][c]&&v===board[r+2][c]){
+      let e=r+2;while(e+1<ROWS&&board[e+1][c]===v)e++;
+      for(let i=r;i<=e;i++)found.add(i+','+c);
+    }
+  }
+  return [...found].map(k=>{const[r,c]=k.split(',').map(Number);return{r,c,type:board[r][c]};});
+}
+
+// ─── PROCESS MATCHES ─────────────────────────────────────────
+function processMatches(matches){
+  busy=true;combo++;sessCombo++;
+  // Track tasks
+  matches.forEach(({type})=>{
+    if(type===0)tasks[0].c=Math.min(tasks[0].c+1,tasks[0].t);
+    if(type===2)tasks[1].c=Math.min(tasks[1].c+1,tasks[1].t);
+    if(combo>1)tasks[2].c=Math.min(tasks[2].c+1,tasks[2].t);
+  });
+  checkTasks();
+  // Earnings (capped)
+  const sz=matches.length;
+  const tier=sz>=5?5:sz>=4?4:3;
+  const [lo,hi]=EARN[tier];
+  let raw=Math.floor(Math.random()*(hi-lo+1))+lo;
+  if(combo>1)raw=Math.floor(raw*(1+(combo-1)*0.3));
+  const earned=addEarns(raw);
+  score+=sz*10;
+  updUI();updTasks();checkMilestones();updLB();
+  // Sounds
+  if(sz>=5)sM5();else if(sz>=4)sM4();else sM3();
+  if(combo>1)sCombo(combo);
+  if(earned>0)sCoin();
+  // Combo message
+  if(sz>=4||combo>1){
+    const msgs=[['Sweet!','🍬'],['Delicious!','😋'],['Tasty!','🍭'],['Amazing!','🤩'],['Incredible!','🔥'],['Sugar Rush!','🍡'],['Divine!','💎']];
+    const[msg,ico]=msgs[Math.min(combo-1+(sz>=5?2:sz>=4?1:0),msgs.length-1)];
+    showCombo(ico+' '+msg);
+  }
+  if(earned>0)showEarnPop('+'+fmt(earned)+(combo>1?' 🔥×'+combo:''));
+  // Achievements
+  if(sz>=5)trigAch('m5');
+  if(combo===1&&sessCombo===1)trigAch('fc');
+  if(combo>=5)trigAch('c5');
+  // Remove matched
+  matches.forEach(({r,c})=>{board[r][c]=-1;});
+  setTimeout(()=>{
+    drop();
+    const nw=fill();
+    renderGrid(nw);
+    setTimeout(()=>{
+      const nx=findMatches();
+      if(nx.length)processMatches(nx);
+      else{busy=false;combo=0;checkLevelComplete();checkGameOver();}
+    },300);
+  },370);
+  renderGrid();
+}
+function checkTasks(){
+  [0,1,2].forEach(k=>{
+    const tk=tasks[k];
+    if(!tk.done&&tk.c>=tk.t){
+      tk.done=true;
+      setTimeout(()=>{
+        const earned=addFree(TASK_REW[k]);
+        showCombo('🎯 Task Done!');
+        showEarnPop('+'+fmt(earned)+' Task Bonus!');
+        updUI();trigAch('task');
+      },500);
+    }
+  });
+}
+function checkMilestones(){
+  Object.entries(MILESTONES).forEach(([lv,rew])=>{
+    const k=String(lv);
+    if(level>=parseInt(lv)&&!msHit.has(k)){
+      msHit.add(k);
+      setTimeout(()=>{
+        const earned=addFree(rew);
+        showCombo('🏆 Level '+lv+' Bonus!');
+        showEarnPop('+'+fmt(earned)+' Milestone!');
+        updUI();updMilestones();
+      },700);
+    }
+  });
+}
+function drop(){
+  for(let c=0;c<COLS;c++){
+    let e=ROWS-1;
+    for(let r=ROWS-1;r>=0;r--){
+      if(board[r][c]!==-1){board[e][c]=board[r][c];if(e!==r)board[r][c]=-1;e--;}
+    }
+  }
+}
+function fill(){
+  const nw=new Set();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    if(board[r][c]===-1){board[r][c]=rnd();nw.add(r+','+c);}
+  }
+  return nw;
+}
+
+// ─── LEVEL ───────────────────────────────────────────────────
+function checkLevelComplete(){
+  const tgt=LV_TARGETS[Math.min(level-1,LV_TARGETS.length-1)];
+  if(score>=tgt){
+    // No-shuffle task
+    if(level===5&&!shuffledThisLv&&!tasks[3].done){
+      tasks[3].done=true;
+      setTimeout(()=>{addFree(TASK_REW[3]);showEarnPop('+'+fmt(TASK_REW[3])+' No-Shuffle!');updUI();},400);
+    }
+    const bonus=addFree(level*200);
+    document.getElementById('ovLv').textContent=level;
+    document.getElementById('ovEarn').textContent='+'+fmt(bonus);
+    document.getElementById('ovNext').textContent=level+1;
+    document.getElementById('lvlOv').classList.add('show');
+    sLvl();
+    if(level===5)trigAch('l5');
+    if(level===10)trigAch('l10');
+  }
+}
+function nextLevel(){
+  document.getElementById('lvlOv').classList.remove('show');
+  level++;score=0;moves=30;sel=null;busy=false;shuffledThisLv=false;
+  updUI();initBoard();
+}
+function checkGameOver(){
+  if(moves<=0){
+    const tgt=LV_TARGETS[Math.min(level-1,LV_TARGETS.length-1)];
+    if(score<tgt)setTimeout(()=>{sErr();if(confirm('No moves left! Replay Level '+level+'?')){score=0;moves=30;updUI();initBoard();}},200);
+  }
+}
+
+// ─── UI ──────────────────────────────────────────────────────
+function updUI(){
+  const tgt=LV_TARGETS[Math.min(level-1,LV_TARGETS.length-1)];
+  const pct=Math.min(Math.round((score/tgt)*100),100);
+  document.getElementById('vScore').textContent=score;
+  document.getElementById('vMoves').textContent=moves;
+  document.getElementById('vLevel').textContent=level;
+  document.getElementById('hLv').textContent=level;
+  document.getElementById('bLv').textContent=level;
+  document.getElementById('bTgt').textContent=tgt;
+  document.getElementById('lpFill').style.width=pct+'%';
+  document.getElementById('lpPct').textContent=pct+'%';
+}
+function updTasks(){
+  [0,1,2].forEach(i=>{
+    const tk=tasks[i];
+    document.getElementById('tp'+i).textContent=tk.c+' / '+tk.t+(tk.done?' ✓':'');
+    document.getElementById('pb'+i).style.width=((tk.c/tk.t)*100)+'%';
+    if(tk.done)document.getElementById('tr'+i).innerHTML='<div style="font-size:22px">✅</div>';
+  });
+  const ns=tasks[3];
+  document.getElementById('tp3').textContent=ns.done?'✓ Complete!':'Reach Level 5 without shuffling';
+  document.getElementById('pb3').style.width=ns.done?'100%':Math.min((level/5)*100,99)+'%';
+  if(ns.done)document.getElementById('tr3').innerHTML='<div style="font-size:22px">✅</div>';
+}
+function updMilestones(){
+  [[10,'ms10'],[25,'ms25'],[50,'ms50']].forEach(([lv,id])=>{
+    const hit=msHit.has(String(lv));
+    const el=document.getElementById(id);
+    el.className='ms-card'+(hit?' hit':'');
+    document.getElementById(id+'s').textContent=hit?'Paid ✓':level<lv?(lv-level)+' levels away':'Keep playing';
+  });
+}
+function doShuffle(){
+  if(busy||!sessActive)return;ra();
+  shuffledThisLv=true;
+  if(shufflesLeft>0){
+    shufflesLeft--;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const r2=Math.floor(Math.random()*ROWS),c2=Math.floor(Math.random()*COLS);doSwap(r,c,r2,c2);}
+    renderGrid();updShuffleSub();sSwap();
+  } else {
+    if(totalEarns>=300){
+      addFree(-300);totalEarns-=300;updBal();
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const r2=Math.floor(Math.random()*ROWS),c2=Math.floor(Math.random()*COLS);doSwap(r,c,r2,c2);}
+      renderGrid();showEarnPop('-₦300 Shuffle');sSwap();
+    } else {showEarnPop('Not enough balance');sErr();}
+  }
+}
+function doHint(){
+  if(busy||!sessActive)return;ra();
+  if(totalEarns<200){showEarnPop('Not enough balance for hint');sErr();return;}
+  addFree(-200);totalEarns-=200;updBal();
+  showEarnPop('-₦200 Hint used');
+  const cells=document.querySelectorAll('.cell');
+  cells.forEach(c=>c.classList.remove('hint'));
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const nb=[[-1,0],[1,0],[0,-1],[0,1]];
+    for(const [dr,dc] of nb){
+      const nr=r+dr,nc=c+dc;
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS)continue;
+      doSwap(r,c,nr,nc);
+      const m=findMatches();
+      doSwap(r,c,nr,nc);
+      if(m.length){
+        cells[r*COLS+c].classList.add('hint');
+        cells[nr*COLS+nc].classList.add('hint');
+        setTimeout(()=>{cells[r*COLS+c].classList.remove('hint');cells[nr*COLS+nc].classList.remove('hint');},2200);
+        sTap();return;
+      }
+    }
+  }
+}
+function updShuffleSub(){document.getElementById('shuffleSub').textContent=shufflesLeft>0?'1 free/session':'₦300 each';}
+function showCombo(txt){
+  const el=document.getElementById('comboToast');
+  el.textContent=txt;el.className='combo-toast';void el.offsetWidth;el.className='combo-toast show';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='combo-toast',1000);
+}
+function showEarnPop(txt){
+  const el=document.getElementById('earnPop');
+  el.textContent=txt;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800);
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ─── WITHDRAW ────────────────────────────────────────────────
+function openWd(){
+  ra();
+  const h=new Date().getHours();
+  const isWd=h>=17&&h<18;
+  const hasBal=totalEarns>=22000;
+  const hasSess=sessCount>=3;
+  document.getElementById('wdR0').className='wd-item'+(hasSess?' met':' unmet');
+  document.getElementById('wdT0').textContent='Complete 3 sessions today ('+sessCount+'/3)';
+  document.getElementById('wdC0').textContent=hasSess?'✅':'❌';
+  document.getElementById('wdR1').className='wd-item'+(hasBal?' met':' unmet');
+  document.getElementById('wdT1').textContent='Minimum ₦22,000 (you have '+fmt(totalEarns)+')';
+  document.getElementById('wdC1').textContent=hasBal?'✅':'❌';
+  document.getElementById('wdR2').className='wd-item'+(isWd?' met':' unmet');
+  document.getElementById('wdC2').textContent=isWd?'✅':'❌';
+  const allMet=hasSess&&hasBal&&isWd;
+  const btn=document.getElementById('wdGoBtn');
+  btn.className='wd-go '+(allMet?'ready':'notready');
+  btn.textContent=allMet?'Go to Withdrawal Page →':'Requirements not met yet';
+  document.getElementById('wdOverlay').classList.add('show');
+}
+function closeWd(){document.getElementById('wdOverlay').classList.remove('show');}
+function goToWithdraw(){
+  const h=new Date().getHours();
+  if(sessCount>=3&&totalEarns>=22000&&h>=17&&h<18){
+    closeWd();
+    window.location.href='withdraw.html';
+  }
+}
+
+// Referral tracking
+const ref=new URLSearchParams(window.location.search).get('ref');
+if(ref)localStorage.setItem('cs_ref',ref);
+
+// ─── AUTH ────────────────────────────────────────────────────
+function checkAuth(){
+  const raw=localStorage.getItem('cs_user');
+  const btn=document.getElementById('signinBtn');
+  if(raw){
+    const u=JSON.parse(raw);
+    const name=u.name.split(' ')[0];
+    btn.textContent=name+' ▾';
+    btn.onclick=showUserMenu;
+  } else {
+    btn.textContent='Sign in';
+    btn.onclick=()=>window.location.href='signin.html';
+  }
+}
+function handleSignin(){
+  const raw=localStorage.getItem('cs_user');
+  if(raw){showUserMenu();}
+  else{window.location.href='signin.html';}
+}
+function showUserMenu(){
+  const raw=localStorage.getItem('cs_user');
+  if(!raw)return;
+  const u=JSON.parse(raw);
+  if(confirm('Signed in as '+u.name+'\n\nSign out?')){
+    localStorage.removeItem('cs_user');
+    checkAuth();
+  }
+}
+
+// ─── START ───────────────────────────────────────────────────
+updUI();updTasks();updMilestones();updPips();updShuffleSub();updBal();
+initLB();startTimer();initBoard();checkAuth();
+</script>
+</body>
+</html>
